@@ -14,6 +14,20 @@ A sketch. The real implementation will use a real ZK library (Halo2, Plonky2, No
 
 ## ⚡ See it in 30 seconds
 
+**This is a sketch: nothing here is zero-knowledge yet.** A "proof" is the
+predicate's result plus a copy of the witness. The YAML below is the design; no
+engine reads `zk.prove` cells today. What runs is the JavaScript:
+
+```js
+import { CIRCUITS } from './src/index.js';   // from a clone
+
+const circuit = CIRCUITS.VALUE_AT_LEAST;
+const proof = circuit.prove({ value: 75320 }, { threshold: 50000 });
+console.log(proof.verify(circuit));          // true
+```
+
+The design:
+
 ```yaml
 id: balance-proof
 title: "Prove my balance is above $50K"
@@ -87,18 +101,18 @@ The output of `verified`: a single boolean — "yes, the balance is at least $50
 
 ---
 
-## 🎁 The 6 pre-built circuits
+## 🎁 The 6 sketched circuits
 
-| Circuit | What it proves | Example use |
+| Circuit (`CIRCUITS.*`) | What it states | Example use |
 | --- | --- | --- |
-| **`range-proof`** | `value >= min && value <= max` | "Balance ≥ $50K" |
-| **`membership`** | `value ∈ set` | "I'm on the whitelist" |
-| **`equality`** | `a == b` (without revealing either) | "Same person" |
-| **`hash-preimage`** | `sha256(x) == h` | "I know the password" |
-| **`signature`** | A signature is valid | "I have the key" |
-| **`composite`** | Multiple statements, AND/OR | "Adult AND on whitelist" |
+| **`VALUE_AT_LEAST`** | `value >= threshold` | "Balance ≥ $50K" |
+| **`VALUE_AT_MOST`** | `value <= threshold` | "Spending under the cap" |
+| **`VALUE_IN_SET`** | `value ∈ set`, set named by a toy hash | "I'm on the whitelist" |
+| **`SUM_EQUALS`** | the values add up to `total` | "My accounts balance" |
+| **`GROUP_MEMBERSHIP`** | only checks that a path is non-empty | a stand-in for a Merkle proof |
+| **`CREDENTIAL_PRESENT`** | `credential.claim == claim` | "I have the key" |
 
-All 6 are sketched in the repo. The real implementation will use a real ZK library (Halo2, Plonky2, or Noir).
+Each is a plain JavaScript predicate. The design also wants `range-proof`, `equality`, `hash-preimage`, `signature` and `composite` circuits on a real ZK library (Halo2, Plonky2, or Noir).
 
 ---
 
@@ -156,14 +170,16 @@ Three structures, one cell surface:
 ```bash
 git clone https://github.com/SuperInstance/quilt-zk
 cd quilt-zk
-node src/index.js test
+npm test          # or: node test/test.mjs
 ```
 
-7 tests, 0 failures. The 6 circuits are mocked — the API surface is real, the back-end is a sketch.
+7 tests, 0 failures. It is not on npm. The circuits are mocked — the API surface is real, the back-end is a sketch.
 
 ---
 
 ## 📚 API reference
+
+The cell shapes of the design. None of them is implemented yet.
 
 ```typescript
 // zk.prove — generate a proof
