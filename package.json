@@ -4,5 +4,8 @@
   "description": "Zero-knowledge proofs over Quilt cell state. Prove statements about cells without revealing the cells. A sketch.",
   "main": "src/index.js",
   "type": "module",
+  "scripts": {
+    "test": "node test/test.mjs"
+  },
   "license": "MIT"
 }
